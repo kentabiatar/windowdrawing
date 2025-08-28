@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Group, Rect, Text, Circle } from "react-konva";
 interface WindowShapeProps {
     x: number;
@@ -8,11 +8,20 @@ interface WindowShapeProps {
     draggable?: boolean;
     onSelect?: () => void;
     isSelected?: boolean;
+    bindRef?: (node: any) => void;
 }
 
-export default function WindowShape({ x, y, width, height, draggable, onSelect, isSelected }: WindowShapeProps) {
+export default function WindowShape({ x, y, width, height, draggable, onSelect, isSelected, bindRef }: WindowShapeProps) {
+    const groupRef = useRef<any>(null);
     const [hoveredHandle, setHoveredHandle] = useState<string | null>(null);
     const [hovered, setHovered] = useState(false); // NEW: track hover on the shape
+
+    useEffect(() => {
+        if (bindRef && groupRef.current) {
+        bindRef(groupRef.current);
+        }
+    }, [bindRef]);
+
     const frameThickness = 6;
     const handles = [
         { id: 'tl', x: 0, y: 0 }, // top-left
@@ -23,6 +32,7 @@ export default function WindowShape({ x, y, width, height, draggable, onSelect, 
 
     return (
         <Group 
+            ref={groupRef}
             x={x} 
             y={y} 
             draggable={draggable}
