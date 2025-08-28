@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Stage, Layer } from "react-konva";
 import { v4 as uuidv4 } from "uuid";
 import type { Shape } from "../../types/shape";
+import { resizeShape, updateShapeById } from "../../utils/editShape";
 import WindowShape from "./WindowShape";
 
 interface Props {
@@ -13,6 +14,9 @@ export default function DrawingCanvas({ drawingMode, onFinishDrawing }: Props) {
   const [shapes, setShapes] = useState<Shape[]>([]);
   const [newShape, setNewShape] = useState<Shape | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activeHandle, setActiveHandle] = useState<{ shapeId: string; handleId: string; } | null>(null);
+
+
 
   const startNewShape = (pos: { x: number; y: number }) => {
     setNewShape({
@@ -26,30 +30,45 @@ export default function DrawingCanvas({ drawingMode, onFinishDrawing }: Props) {
     };
 
     const handleMouseDown = (e: any) => {
-    const stage = e.target.getStage();
-    const pos = stage.getPointerPosition();
-    if (!pos) return;
+        const stage = e.target.getStage();
+        const pos = stage.getPointerPosition();
+        if (!pos) return;
 
-    if (e.target === stage) {
-        setSelectedId(null);
-        if (drawingMode === "window") startNewShape(pos);
-    }
+        if (e.target === stage) {
+            setSelectedId(null);
+            if (drawingMode === "window") startNewShape(pos);
+        }
     };
 
   const handleMouseMove = (e: any) => {
-    if (!newShape) return;
     const pos = e.target.getStage().getPointerPosition();
     if (!pos) return;
 
+    if (activeHandle) {
+        setShapes((prevShapes) =>
+            updateShapeById(prevShapes, activeHandle.shapeId, (shape) =>
+                resizeShape(shape, activeHandle, pos)
+            )
+        );
+    return;
+    }
+
     // update shape size based on drag
-    setNewShape({
-      ...newShape,
-      width: pos.x - newShape.x,
-      height: pos.y - newShape.y,
-    });
+    if(newShape){
+        setNewShape({
+          ...newShape,
+          width: pos.x - newShape.x,
+          height: pos.y - newShape.y,
+        });
+    }
   };
 
   const handleMouseUp = () => {
+    if (activeHandle) {
+        setActiveHandle(null);
+        return;
+    }
+    
     if (!newShape) return;
 
     // finalize shape
@@ -86,7 +105,11 @@ export default function DrawingCanvas({ drawingMode, onFinishDrawing }: Props) {
               height={height}
               draggable
               isSelected={selectedId === shape.id}
-              onSelect={() => setSelectedId(shape.id)}
+              onSelect={() => {setSelectedId(shape.id);}}
+              onHandleDown={(handleId) => {
+                setActiveHandle({shapeId: shape.id, handleId: handleId})
+              }}
+              onHandleUp={() => {handleMouseUp()}}
             />
           );
         })}
