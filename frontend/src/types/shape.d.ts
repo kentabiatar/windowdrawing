@@ -1,4 +1,4 @@
-export type ShapeType = "window" | null;
+export type ShapeType = "window" | "pen" | null;
 
 export interface Shape {
   id: string;
@@ -7,4 +7,5 @@ export interface Shape {
   y: number;   // top-left y
   width: number;
   height: number;
+  children?: Shape[];
 }

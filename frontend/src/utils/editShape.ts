@@ -11,6 +11,37 @@ interface Pos {
 }
 
 /**
+ * Utility function to split shape vertically or horizontally
+ */
+
+export function splitShape(shape: Shape, direction: "vertical" | "horizontal", ratio: number): Shape {
+  if (direction === "vertical") {
+    const width1 = shape.width * ratio;
+    const width2 = shape.width - width1;
+    return {
+      ...shape,
+      type: "pen",
+      children: [
+        { ...shape, id: shape.id + "-left", width: width1 },
+        { ...shape, id: shape.id + "-right", x: shape.x + width1, width: width2 }
+      ]
+    };
+  } else {
+    const height1 = shape.height * ratio;
+    const height2 = shape.height - height1;
+    return {
+      ...shape,
+      type: "pen",
+      children: [
+        { ...shape, id: shape.id + "-top", height: height1 },
+        { ...shape, id: shape.id + "-bottom", y: shape.y + height1, height: height2 }
+      ]
+    };
+  }
+}
+
+
+/**
  * Utility to update a shape inside an array of shapes by its id.
  * Accepts an updater function that returns the new shape.
  */
